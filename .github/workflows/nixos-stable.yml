@@ -89,7 +89,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
-          git add flake.nix flake.lock .github/workflows/compatibility.yml
+          git add flake.nix flake.lock
           git commit -m "Update NixOS stable to $VERSION"
 
           remote_sha=$(git ls-remote --heads origin "refs/heads/$branch" | awk '{print $1}')
@@ -126,7 +126,7 @@ jobs:
               --base main \
               --head "$BRANCH" \
               --title "Update NixOS stable to $VERSION" \
-              --body "Promote the flake to the newly published final NixOS $VERSION release. The lock file and compatibility default are updated together; this PR is merged only after the full Check workflow passes.")
+              --body "Promote the flake to the newly published final NixOS $VERSION release. The flake reference and lock file are updated together; this PR is merged only after the full Check workflow passes.")
             number=${url##*/}
           elif [[ $(gh pr view "$number" --json state --jq .state) == 'CLOSED' ]]; then
             gh pr reopen "$number"
