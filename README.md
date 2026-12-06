@@ -80,19 +80,19 @@ The flake always selects a numbered final NixOS stable branch. GitHub Dependabot
 refreshes `flake.lock` from that same branch weekly. A separate merge workflow
 accepts only a successful **Check** run for an open `dependabot[bot]` Nix PR that
 changes exactly `flake.lock` and preserves the currently selected numbered
-branch. It then merges that exact tested commit automatically. Dependabot cannot
-change the pinned ref in `flake.nix`, so a newly created pre-release branch
-cannot change the selected release early.
+branch in `main`. It then merges that exact tested commit automatically, so any
+Dependabot PR that also changes `flake.nix` is never auto-merged.
 
 The daily **Promote latest NixOS stable** workflow separately reads official
 `NixOS/nixpkgs` tags and accepts only final `YY.05` or `YY.11` tags. When a newer
-final release exists, it updates `flake.nix`, the compatibility-workflow default,
-and `flake.lock` together on a pull-request branch. It dispatches the complete
-**Check** workflow for that exact commit and merges the PR only if the check and
-explicit default-package build pass. It then requires a successful publish
-workflow for the resulting `main` revision. A failed or missing publish run is
-retried by the next daily promotion check, even when no newer NixOS release is
-available.
+final release exists, it updates `flake.nix` and `flake.lock` together on a
+pull-request branch (the compatibility workflow defaults dynamically to the ref
+in `flake.lock`, so automation does not need to modify workflow files). It
+dispatches the complete **Check** workflow for that exact commit and merges the
+PR only if the check and explicit default-package build pass. It then requires a
+successful publish workflow for the resulting `main` revision. A failed or
+missing publish run is retried by the next daily promotion check, even when no
+newer NixOS release is available.
 
 Committing `.github/dependabot.yml` enables GitHub's native Dependabot version
 updates; Mend Renovate is not required. The release-transition and Dependabot

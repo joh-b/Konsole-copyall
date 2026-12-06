@@ -72,6 +72,7 @@ def verify_workflow(path: Path) -> None:
         "scripts/select_latest_nixos_stable.py",
         "scripts/update_nixos_stable.py",
         "nix flake update nixpkgs",
+        "git add flake.nix flake.lock",
         "git push",
         "gh pr create",
         "gh pr reopen",
@@ -87,6 +88,9 @@ def verify_workflow(path: Path) -> None:
     for value in required:
         if value not in text:
             fail(f"stable-release workflow is missing: {value}")
+
+    if ".github/workflows/" in text:
+        fail("stable-release workflow must not modify files under .github/workflows/")
 
     ordered = (
         "repos/NixOS/nixpkgs/tags?per_page=100",
@@ -104,6 +108,20 @@ def verify_workflow(path: Path) -> None:
     positions = [text.find(value) for value in ordered]
     if positions != sorted(positions):
         fail("stable-release workflow gates are out of order")
+
+
+def verify_compatibility(path: Path) -> None:
+    text = require_text(
+        path,
+        (
+            "REQUESTED_NIXPKGS_REF:",
+            ".nodes.nixpkgs.original.ref",
+            "flake.lock",
+        ),
+        "Compatibility workflow",
+    )
+    if re.search(r"^\s*default:\s*nixos-", text, flags=re.MULTILINE):
+        fail("compatibility workflow must not hardcode a NixOS release default")
 
 
 def selected_version(path: Path, pattern: str) -> str:
@@ -126,17 +144,12 @@ def main() -> None:
     verify_dependabot(dependabot)
     verify_dependabot_merge(dependabot_merge)
     verify_workflow(stable_workflow)
+    verify_compatibility(compatibility)
 
     flake_version = selected_version(
         flake,
         r"github:NixOS/nixpkgs/nixos-(\d{2}\.(?:05|11))",
     )
-    workflow_version = selected_version(
-        compatibility,
-        r"^\s*default: nixos-(\d{2}\.(?:05|11))$",
-    )
-    if flake_version != workflow_version:
-        fail("flake and compatibility workflow select different stable releases")
 
     print(
         f"NixOS {flake_version} uses gated stable promotion and verified weekly lock maintenance"

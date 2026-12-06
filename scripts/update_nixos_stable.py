@@ -10,9 +10,6 @@ STABLE_VERSION = re.compile(r"^\d{2}\.(?:05|11)$")
 FLAKE_REF = re.compile(
     r"github:NixOS/nixpkgs/nixos-(?P<version>\d{2}\.(?:05|11))"
 )
-WORKFLOW_DEFAULT = re.compile(
-    r"(?m)^(\s*default: nixos-)(?P<version>\d{2}\.(?:05|11))$"
-)
 
 
 def read_once(path: Path, pattern: re.Pattern[str]) -> tuple[str, str]:
@@ -35,15 +32,8 @@ def update(root: Path, target: str) -> str:
         raise ValueError(f"not a stable NixOS release: {target}")
 
     flake = root / "flake.nix"
-    workflow = root / ".github/workflows/compatibility.yml"
     flake_text, current_flake = read_once(flake, FLAKE_REF)
-    workflow_text, current_workflow = read_once(workflow, WORKFLOW_DEFAULT)
 
-    if current_flake != current_workflow:
-        raise ValueError(
-            "flake.nix and compatibility.yml selected different stable releases "
-            f"({current_flake} and {current_workflow})"
-        )
     if tuple(map(int, target.split("."))) <= tuple(map(int, current_flake.split("."))):
         raise ValueError(f"refusing non-forward transition from {current_flake} to {target}")
 
@@ -52,12 +42,6 @@ def update(root: Path, target: str) -> str:
         flake_text,
         FLAKE_REF,
         f"github:NixOS/nixpkgs/nixos-{target}",
-    )
-    replace_once(
-        workflow,
-        workflow_text,
-        WORKFLOW_DEFAULT,
-        rf"\g<1>{target}",
     )
     return current_flake
 
