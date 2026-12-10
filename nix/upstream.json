@@ -1,6 +1,6 @@
 {
-  "version": "26.08.3",
-  "tag": "v26.08.3",
-  "url": "https://download.kde.org/stable/release-service/26.08.3/src/konsole-26.08.3.tar.xz",
-  "hash": "sha256-MYnR0EgwD74GKOqwAbjqEb/W/k+2wLurx8WqBGHa1DA="
+  "version": "26.12.0",
+  "tag": "v26.12.0",
+  "url": "https://download.kde.org/stable/release-service/26.12.0/src/konsole-26.12.0.tar.xz",
+  "hash": "sha256-kXE9VlgrKNolRaEkmHkaQOU/+hOHlF4vI6znuZ7D46o="
 }
