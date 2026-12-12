@@ -1,7 +1,7 @@
 {
   description = "An isolated Konsole Custom launcher with a native Copy Entire Scrollback action";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs =
     {
